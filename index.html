@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LinkedIn Viral Studio Pro v4</title>
+<title>LinkedIn Viral Studio</title>
+<meta name="description" content="AI LinkedIn post studio: research-backed viral posts, carousel PDFs, smart comments and client hunting.">
+<meta name="theme-color" content="#0a66c2">
+<meta property="og:title" content="LinkedIn Viral Studio">
+<meta property="og:description" content="Posts that reach. Clients that convert.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%230a66c2%27/%3E%3Cpath d=%27M13 3L5 14h6l-1 7 8-11h-6z%27 fill=%27white%27/%3E%3C/svg%3E">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7fb;--card:#fff;--tx:#0f172a;--mut:#64748b;--ac:#2563eb;--bd:#e2e8f0;--ub:#2563eb}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#151b2e;--tx:#e8ecf5;--mut:#94a3b8;--bd:#263049;--ub:#3b6cf0}}
@@ -1278,6 +1283,152 @@ $('#sl').onclick=connectLI;
 const q=new URLSearchParams(location.search).get('li');if(q){history.replaceState(null,'',location.pathname);add('b',q==='connected'&&SRV&&SRV.connected?'✅ LinkedIn connect ho gaya ('+(SRV.name||'')+'). Ab "Post to LinkedIn" seedha post karega.':q==='config'?'Server par LinkedIn keys set nahi (LINKEDIN_CLIENT_ID / SECRET).':'LinkedIn connect nahi hua. Redirect URL LinkedIn app mein bilkul server wale URL jaisa hona chahiye. Dobara try karein.')}
 else if(SRV&&SRV.expired)add('b',mk('div',null,'LinkedIn session khatam ho gayi (60 din ya server restart).',mk('div',{className:'row'},mk('button',{className:'p',on:{click:connectLI}},'Dobara connect karein'))))})();
 /*V5_END*/
+</script>
+<style>
+/*V6 — professional design system*/
+:root{--bg:#f4f2ee;--card:#fff;--card2:#f7f8fa;--tx:#16181d;--mut:#5f6673;--ac:#0a66c2;--ac-h:#004b93;--acs:rgba(10,102,194,.1);--bd:#e3e1dc;--ub:#0a66c2;--ok:#057642;--bad:#c0392b;--sh:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.05);--sh2:0 18px 50px rgba(16,24,40,.22);--r:14px;--font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,"Noto Naskh Arabic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--card:#161b22;--card2:#1c232d;--tx:#e6edf3;--mut:#9aa6b2;--ac:#4493f8;--ac-h:#6aa9ff;--acs:rgba(68,147,248,.15);--bd:#2a313c;--ub:#1f6feb;--sh:0 1px 2px rgba(0,0,0,.35);--sh2:0 18px 50px rgba(0,0,0,.6)}}
+:root[data-theme="dark"]{--bg:#0d1117;--card:#161b22;--card2:#1c232d;--tx:#e6edf3;--mut:#9aa6b2;--ac:#4493f8;--ac-h:#6aa9ff;--acs:rgba(68,147,248,.15);--bd:#2a313c;--ub:#1f6feb;--sh:0 1px 2px rgba(0,0,0,.35);--sh2:0 18px 50px rgba(0,0,0,.6)}
+body{font-family:var(--font);font-size:15px;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--tx)}
+header{position:sticky;top:0;z-index:4;background:var(--card);border-bottom:1px solid var(--bd);padding:10px 24px;box-shadow:var(--sh)}
+header>.row{gap:8px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#0a66c2 0%,#5b4fe9 100%);display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 4px 12px rgba(10,102,194,.35)}
+.brand b{font-size:16px;letter-spacing:-.01em;white-space:nowrap}.brand small{display:block;color:var(--mut);font-size:12px;white-space:nowrap}
+.hbtn{display:inline-flex;align-items:center;gap:7px}
+button,.chip{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 14px;cursor:pointer;transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .05s;line-height:1.3}
+button:hover,.chip:hover{border-color:var(--ac);color:var(--ac)}
+button:active{transform:translateY(1px)}
+button:focus-visible,.chip:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+button.p:hover{background:var(--ac-h);border-color:var(--ac-h);color:#fff}
+button:disabled{opacity:.55;cursor:default;transform:none}
+.chip.on{background:var(--acs);border-color:var(--ac);color:var(--ac)}
+#chat{max-width:860px;padding:24px 24px 12px;gap:16px}
+.m{line-height:1.6;border-radius:var(--r)}
+.u{background:var(--ub);border-radius:18px 18px 4px 18px;padding:10px 16px;box-shadow:var(--sh);max-width:80%;font-weight:500}
+.b{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
+.b.busy{display:flex;align-items:center;gap:10px;color:var(--mut);width:auto;padding:12px 16px}
+.b.busy::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--acs);border-top-color:var(--ac);animation:v6spin .8s linear infinite;flex:none}
+@keyframes v6spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.b.busy::before{animation:none}*{transition:none!important}}
+.bar{max-width:860px;padding:10px 24px 4px;gap:8px;align-items:center}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;padding:5px 11px;font-size:12.5px;background:transparent;color:var(--mut)}
+.seg button:hover{color:var(--tx)}
+.seg button.on{background:var(--ac);color:#fff}
+.bar select{font-weight:600;font-size:12.5px;border-radius:999px;padding:7px 12px;background:var(--card);color:var(--tx);border:1px solid var(--bd);cursor:pointer}
+.in{max-width:860px;padding:8px 24px 12px}
+.cmp{display:flex;align-items:flex-end;gap:8px;width:100%;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:6px 6px 6px 16px;box-shadow:var(--sh);transition:border-color .15s,box-shadow .15s}
+.cmp:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+.cmp textarea{border:0;background:transparent;padding:10px 0;min-height:42px;max-height:200px;height:42px;outline:none;font-size:15px;line-height:1.45}
+.cmp textarea:focus-visible{outline:none}
+.cmp .send{width:42px;height:42px;padding:0;border-radius:13px;display:grid;place-items:center;flex:none}
+footer{font-size:11px;padding:0 8px 10px;opacity:.75}
+.panel{background:rgba(9,12,20,.5);backdrop-filter:blur(3px)}
+.box{border-radius:18px;padding:22px 24px;box-shadow:var(--sh2);max-height:calc(100% - 24px)}
+.box h3{font-size:18px;letter-spacing:-.01em}
+label{font-weight:600;color:var(--tx);font-size:12.5px;margin:14px 0 6px}
+input[type=text],input[type=password],.box select,.box textarea,.sec textarea{border:1px solid var(--bd);background:var(--card2);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--tx)}
+.stitle{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--bd);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ac);font-weight:700}
+.snote{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.5}
+.sec{background:var(--card2);border-radius:12px;border-color:var(--bd)}
+.tag{background:var(--card2);font-weight:600;color:var(--mut)}
+.gtabs .chip{font-size:12.5px}
+.pe{background:var(--card)!important;border:1px solid var(--bd)!important;border-style:solid!important;font-size:14.5px;margin-top:10px!important}
+.pe:focus{border-color:var(--ac)!important;box-shadow:0 0 0 3px var(--acs)}
+.lip{display:flex;gap:10px;align-items:center;margin-top:12px}
+.lip .av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#0a66c2,#5b4fe9);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.lip b{font-size:14px;display:block}.lip small{display:block;color:var(--mut);font-size:12px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts2{margin-top:8px;padding-top:10px;border-top:1px dashed var(--bd)}
+.acts2 button{font-size:12px;padding:5px 11px;background:transparent;color:var(--mut)}
+.acts2 button:hover{color:var(--ac)}
+.cc{font-size:12px;color:var(--mut);margin-left:auto;font-variant-numeric:tabular-nums}.cc.over{color:var(--bad);font-weight:700}
+.hero h2{font-size:23px;margin:4px 0 6px;letter-spacing:-.02em;line-height:1.25}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
+.feat div{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.feat b{display:block;font-size:13.5px;margin-bottom:3px}.feat span{font-size:12.5px;color:var(--mut);line-height:1.45;display:block}
+.chk{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:7px}
+.chk li{display:flex;align-items:center;gap:9px;font-size:13.5px}
+.chk .dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;border:1.5px solid var(--bd);flex:none}
+.chk .done{color:var(--mut)}.chk .done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.chk a{color:var(--ac);text-decoration:none;font-weight:600}.chk a:hover{text-decoration:underline}
+.m canvas{border-radius:12px}
+#chat::-webkit-scrollbar{width:10px}#chat::-webkit-scrollbar-thumb{background:var(--bd);border-radius:10px;border:3px solid var(--bg)}
+header{flex-wrap:nowrap}header>.row{flex-wrap:nowrap}
+@media (max-width:640px){.hbtn span{display:none}header{padding:8px 12px}header>.row{gap:6px}header>.row button{padding:7px 10px}#libadge{max-width:40px;overflow:hidden;white-space:nowrap;text-overflow:clip}.bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.bar::-webkit-scrollbar{display:none}.bar>*{flex:none}.brand small{display:none}#chat{padding:16px 12px}.bar,.in{padding-left:12px;padding-right:12px}.hero h2{font-size:20px}.box{padding:18px}}
+@media (max-width:440px){.brand>div:last-child{display:none}}
+</style>
+<script>
+/*V6_START — professional UI, onboarding checklist, post history, LinkedIn-style preview, char counter, Gemini key in header*/
+const IC={hub:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',video:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',set:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',theme:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',send:'<path d="M4 12l16-8-6 16-2.5-6.5z"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor" stroke="none"/>'};
+const svg=(k,s)=>`<svg viewBox="0 0 24 24" width="${s||16}" height="${s||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const initials=()=>String(cfg.name||'').split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+const niceName=()=>{const f=String(cfg.name||'').split(/\s+/)[0]||'';return f.charAt(0).toUpperCase()+f.slice(1).toLowerCase()};
+
+/* header */
+(function(){const h=document.querySelector('header'),L=h.firstElementChild;L.className='brand';L.innerHTML=`<div class="logo">${svg('bolt',20)}</div><div style="min-width:0"><b>LinkedIn Viral Studio</b><small>Posts that reach · Clients that convert</small></div>`;
+const set=(id,ic,label,title)=>{const b=$(id);if(!b)return;b.classList.add('hbtn');b.innerHTML=svg(ic)+(label?`<span>${label}</span>`:'');b.title=title||label;b.setAttribute('aria-label',title||label)};
+set('#gh','hub','Growth Hub');set('#tb','video','Video','Teach Video studio');set('#st','set','Settings');set('#th','theme','','Light / dark theme');
+$('#th').onclick=()=>{const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';LS.set('vs_theme',r.dataset.theme)};
+const t=LS.get('vs_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;document.title='LinkedIn Viral Studio'})();
+
+/* composer */
+(function(){const i=$('.in'),q=$('#q'),g=$('#go'),c=mk('div',{className:'cmp'});i.appendChild(c);c.append(q,g);g.innerHTML=svg('send',18);g.title='Send (Enter)';g.setAttribute('aria-label','Generate post');
+q.placeholder=innerWidth<520?'Topic likhein…':'Topic likhein… jaise "AI for small businesses"';q.setAttribute('aria-label','Post topic');q.rows=1;
+const fit=()=>{q.style.height='42px';q.style.height=Math.min(200,q.scrollHeight)+'px'};q.addEventListener('input',fit);q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey)setTimeout(fit,0)});g.addEventListener('click',()=>setTimeout(fit,0))})();
+
+/* loading state */
+const _add6=add;add=function(c,h){const e=_add6(c,h);if(c==='b'&&typeof h==='string'&&/(…|\.\.\.)$/.test(h.trim()))e.classList.add('busy');return e};
+
+/* toolbar */
+bar=function(){const b=$('#bar');b.innerHTML='';const seg=(items,cur,on,lab)=>{const s=mk('div',{className:'seg',role:'group','aria-label':lab});items.forEach(([k,l])=>{const x=mk('button',{type:'button',className:cur===k?'on':'',title:lab+': '+l},l);x.setAttribute('aria-pressed',cur===k?'true':'false');x.onclick=()=>{on(k);bar()};s.appendChild(x)});b.appendChild(s)};
+seg([['portrait','4:5'],['square','1:1'],['wide','Wide']],size,k=>size=k,'Image size');
+seg([['en','EN'],['ru','Roman Urdu'],['ur','اردو']],lang,k=>lang=k,'Language');
+seg(GOALS,BR.goal,k=>{BR.goal=k;LS.set('vs_brand',BR)},'Goal');
+const fs=selx(FORMULA,FORMS.map(([k,l])=>[k,k==='auto'?'✨ Formula: Auto':l]));fs.title='Post formula';fs.setAttribute('aria-label','Post formula');fs.onchange=()=>{FORMULA=fs.value;LS.set('vs_formula',FORMULA)};b.appendChild(fs);
+const ds=selx(dstyle,[['auto','🎨 Design: Auto'],['hero','Hero'],['center','Center'],['bento','Bento'],['stat','Big stat'],['quote','Quote'],['checklist','Checklist'],['split','Split'],['steps','Steps'],['diagonal','Diagonal'],['cover','Magazine'],['thumb','Thumbnail'],['hiring','Hiring']]);ds.title='Image design';ds.setAttribute('aria-label','Image design');ds.onchange=()=>{dstyle=ds.value};b.appendChild(ds);
+const r=mk('button',{type:'button',className:'chip',title:'Aap ke content plan se ek topic chun kar post banata hai'},'🎲 Surprise me');r.onclick=autoTopic;b.appendChild(r)};
+
+/* post card: LinkedIn-style preview, grouped actions, history */
+const _r6=renderPost;renderPost=function(r,msg,tp,note,F,ang){_r6(r,msg,tp,note,F,ang);const box=$('#chat').lastElementChild;if(!box)return;const w=box.firstElementChild,pre=w&&w.querySelector('.pe');
+if(pre){const av=PHOTO&&PHOTO.src?mk('img',{className:'av',src:PHOTO.src,alt:''}):mk('div',{className:'av'},initials());pre.before(mk('div',{className:'lip'},av,mk('div',{style:'min-width:0'},mk('b',null,cfg.name),cfg.role?mk('small',null,cfg.role):null,mk('small',null,'Now · 🌐'))))}
+const row=w&&[...w.querySelectorAll('.row')].find(x=>/Copy Post/.test(x.textContent));if(row){row.classList.add('acts');const s2=mk('div',{className:'acts acts2'}),SEC=/^(Copy Hashtags|Slide Video|Download HD PNG|New design|New version|Different formula)$/;[...row.children].forEach(b=>{const t=b.textContent.trim();if(SEC.test(t))s2.appendChild(b);else if(!/^(Post to LinkedIn|Open in LinkedIn)$/.test(t))b.classList.remove('p')});row.after(s2)}
+try{const H=LS.get('vs_hist')||[];H.unshift({at:Date.now(),topic:tp,f:F,text:r.text});LS.set('vs_hist',H.slice(0,30))}catch(e){}};
+
+/* character counter (LinkedIn limit 3,000) */
+const _se6=scoreEl;scoreEl=function(t){const e=_se6(t),n=t.length,top=e.firstElementChild;if(top)top.appendChild(mk('span',{className:'cc'+(n>3000?' over':''),title:'LinkedIn post limit'},n.toLocaleString()+' / 3,000'));return e};
+
+/* safer Gemini call: key in header, not in the URL */
+callGemini=async function(pr){if(!cfg.key)throw new Error('Gemini key nahi hai');const r=await tfetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body:JSON.stringify({contents:[{parts:[{text:pr}]}],generationConfig:{responseMimeType:'application/json',temperature:1.05,topP:.95,maxOutputTokens:8192}})},90000);
+if(!r.ok){let m='HTTP '+r.status;try{const e=await r.json();if(e.error&&e.error.message)m+=': '+e.error.message.slice(0,140)}catch(_){}throw new Error(m)}const j=await r.json(),c=(j.candidates||[])[0];if(!c||!c.content||!c.content.parts)throw new Error('khali jawab ('+((c&&c.finishReason)||'blocked')+')');return c.content.parts.map(x=>x.text||'').join('')};
+
+/* Growth Hub: History tab */
+GHT.history=function(){const box=mk('div'),dr=()=>{const A=LS.get('vs_hist')||[];if(!A.length){box.replaceChildren(mk('p',{className:'mut'},'Abhi koi post nahi bani. Har nayi post yahan save hoti jayegi (sirf is browser mein).'));return}
+box.replaceChildren(...A.map((h,i)=>{const cp=mk('button',{className:'p'},'Copy');cp.onclick=async()=>{await copy(h.text);cp.textContent='Copied ✓';setTimeout(()=>cp.textContent='Copy',1500)};
+return mk('div',{className:'sec'},mk('div',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap'},mk('span',{className:'tag'},FN(h.f)),mk('span',{className:'mut'},new Date(h.at).toLocaleString()),mk('span',{className:'mut'},'· '+h.topic)),mk('div',{style:'white-space:pre-wrap;font-size:13.5px;margin:8px 0;max-height:7.6em;overflow:hidden'},h.text),mk('div',{className:'row'},cp,mk('button',{on:{click:()=>openComposer(h.text,null)}},'Open in LinkedIn'),mk('button',{on:{click:()=>{const B=LS.get('vs_hist')||[];B.splice(i,1);LS.set('vs_hist',B);dr()}}},'Delete')))}))};dr();
+return mk('div',null,mk('p',{className:'mut'},'Aap ki aakhri 30 posts. Ye sirf is browser mein save hain.'),box)};
+renderGH=function(){$('#gtabs').replaceChildren(...[['profile','👤 Profile'],['ideas','💡 Content Plan'],['comments','💬 Comments'],['clients','🎯 Client Hunter'],['queue','⏰ Schedule'],['history','🗂 History'],['playbook','📚 Playbook']].map(([k,l])=>mk('span',{className:'chip'+(GT===k?' on':''),role:'tab',tabIndex:0,on:{click:()=>{GT=k;renderGH()},keydown:e=>{if(e.key==='Enter'){GT=k;renderGH()}}}},l)));$('#gbody').replaceChildren(GHT[GT]())};
+
+/* Settings: grouped sections and clearer labels */
+(function(){const sect=(id,title,note)=>{const el=$(id);if(!el)return;let a=el.previousElementSibling;if(!a||a.tagName!=='LABEL'){a=el.closest('.row');a=a&&a.previousElementSibling}if(!a)return;const t=mk('div',{className:'stitle'},title);a.before(t);if(note)t.after(mk('div',{className:'snote'},note))};
+sect('#sn','Brand & footer');
+sect('#sw','LinkedIn connection','Agar studio aap ke server (server.js, jaise Render) se khula hai to neeche wale dono khane khali chhor dein aur "Connect LinkedIn" dabayein. LinkedIn koi "App Key" nahi deta.');
+sect('#sk','AI engines','Best posts ke liye FREE Gemini key: aistudio.google.com/apikey. Key sirf aap ke browser mein save hoti hai.');
+sect('#seg','Text, visuals & export');
+const lab=(id,t)=>{const e=$(id);if(e&&e.previousElementSibling&&e.previousElementSibling.tagName==='LABEL')e.previousElementSibling.textContent=t};
+lab('#sw','Worker URL (optional, purana tareeqa)');lab('#sa','Worker App Key (optional)');lab('#sk','Gemini API key');})();
+
+/* Welcome: hero + setup checklist */
+(function(){$('#chat').replaceChildren();const items=()=>[[!!LS.get('vs_brand'),'Growth profile bharein (niche, services, ideal clients)',()=>openGH('profile')],[!!cfg.key,'FREE Gemini key lagayein (insaan jaisi, har baar alag posts)',()=>openSt()],[!!((typeof SRV!=='undefined'&&SRV&&SRV.connected)||(cfg.wurl&&cfg.wkey)),'LinkedIn connect karein (seedha post ke liye)',()=>connectLI()]];
+const ul=mk('ul',{className:'chk'}),paint=()=>ul.replaceChildren(...items().map(([ok,t,f])=>mk('li',{className:ok?'done':''},mk('span',{className:'dot'},ok?'✓':''),ok?mk('span',null,t):mk('a',{href:'#',on:{click:e=>{e.preventDefault();f()}}},t))));paint();setTimeout(paint,1500);setTimeout(paint,4000);
+const F=[['✍️ Viral posts','11 research-backed formulas, har baar nayi awaaz'],['📑 Carousels','PDF document posts, sab se zyada engagement'],['💬 Smart comments','Doosron ki posts par value wale comments'],['🎯 Client hunting','Buyer-intent search, DMs aur 30-din plan']],P=pil().slice(0,4);
+add('b',mk('div',{className:'hero'},mk('div',{style:'font-weight:600;color:var(--ac);font-size:13.5px'},'Assalam o Alaikum'+(niceName()?', '+niceName():'')+' 👋'),mk('h2',null,'LinkedIn posts jo reach bhi layein aur clients bhi.'),mk('div',{className:'mut',style:'font-size:14px'},'Topic likhein ya neeche se chunein. Post, design, carousel aur first comment, sab ek click mein.'),
+mk('div',{className:'feat'},...F.map(([a,b])=>mk('div',null,mk('b',null,a),mk('span',null,b)))),mk('div',{style:'font-weight:700;font-size:13px'},'Setup checklist'),ul,
+mk('div',{style:'font-weight:700;font-size:13px;margin-top:16px'},'Quick start'),mk('div',{className:'sug',style:'margin-top:8px'},...P.map(p=>mk('button',{on:{click:()=>send(p)}},p)),mk('button',{className:'p',on:{click:autoTopic}},'🎲 Aaj ki post'))))})();
+bar();
+/*V6_END*/
 </script>
 </body>
 </html>
