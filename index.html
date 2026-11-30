@@ -1430,5 +1430,38 @@ mk('div',{style:'font-weight:700;font-size:13px;margin-top:16px'},'Quick start')
 bar();
 /*V6_END*/
 </script>
+<style>
+.car-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.car-how>div{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.55;color:var(--mut)}
+.car-how b{display:block;color:var(--tx);font-size:13.5px;margin-bottom:4px}
+.car-how ol{margin:4px 0 0;padding-left:18px}
+.badge-ok{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:rgba(5,118,66,.12);color:var(--ok);margin-left:6px;vertical-align:middle}
+</style>
+<script>
+/*V7_START — carousel that always works: direct PDF/document or multi-image posting via server.js, plus image-slide downloads*/
+function loadJSZip(){if(window.JSZip)return Promise.resolve(window.JSZip);return new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>window.JSZip?ok(window.JSZip):no(new Error('ZIP library load nahi hui'));s.onerror=()=>no(new Error('ZIP library load nahi hui (internet check karein)'));document.head.appendChild(s)})}
+async function buildPdf(cvs){const{jsPDF}=await loadJsPDF(),pdf=new jsPDF({orientation:'portrait',unit:'px',format:[1080,1350],hotfixes:['px_scaling'],compress:true});cvs.forEach((cv,i)=>{if(i)pdf.addPage([1080,1350],'portrait');pdf.addImage(cv.toDataURL('image/jpeg',.88),'JPEG',0,0,1080,1350)});return pdf}
+const cvBlob=cv=>new Promise(ok=>cv.toBlob(ok,'image/jpeg',.92));
+async function postCar(p){let r;try{r=await fetch('/api/linkedin/publish-carousel',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Requested-With':'studio'},body:JSON.stringify(p)})}catch(e){throw new Error('server tak pohanch nahi saka (internet ya server band)')}
+const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok){if(j.code==='expired'&&SRV){SRV.connected=false;liBadge()}if(r.status===404)throw new Error('Server par purana code chal raha hai. Render par latest deploy karein (Manual Deploy → Deploy latest commit).');throw new Error(LIERR[j.code]||('HTTP '+r.status))}return j}
+makeCarousel=async function(r){const sl=carSlides(r),n=sl.length,strip=mk('div',{style:'display:flex;gap:8px;overflow-x:auto;padding:6px 0'}),cvs=sl.map((s,i)=>{const cv=document.createElement('canvas');drawSlide(cv,r,s,i,n);cv.style.cssText='height:230px;width:auto;border-radius:8px;flex:none;border:1px solid var(--bd)';strip.appendChild(cv);return cv});
+const msg=mk('div',{className:'tip',style:'margin-top:6px'}),conn=()=>!!(SRV&&SRV.connected),title=String(r.d.headline||'Carousel').slice(0,100);
+const run=async(b,label,fn)=>{if(b.disabled)return;const o=b.textContent;b.disabled=true;b.textContent=label;try{await fn()}catch(e){msg.textContent='⚠️ '+(e.message||e)}b.disabled=false;b.textContent=o};
+const need=()=>{if(r.text.length>2800){msg.textContent='⚠️ Caption 2,800 characters se lamba hai. Post ka text thora chhota karein.';return false}if(!conn()){add('b',noWorker());msg.textContent='Seedha post ke liye LinkedIn connect karein, ya neeche wala manual tareeqa use karein.';return false}return true};
+const bDoc=mk('button',{className:'p'},'🚀 Post as PDF carousel'),bImg=mk('button',{className:'p'},'🖼 Post as image slides'),bZip=mk('button',null,'⬇ Slides (ZIP)'),bOne=mk('button',null,'⬇ Slides one by one'),bPdf=mk('button',null,'⬇ PDF'),reg=mk('button',null,'🎨 New style');
+bDoc.onclick=()=>{if(need())run(bDoc,'Uploading…',async()=>{msg.textContent='PDF ban rahi hai…';const pdf=await buildPdf(cvs),b64=pdf.output('datauristring').split('base64,')[1];msg.textContent='LinkedIn par upload ho rahi hai (30–60 second lag sakte hain)…';const j=await postCar({kind:'pdf',text:r.text,title,pdf:'data:application/pdf;base64,'+b64});msg.textContent='✅ PDF carousel LinkedIn par post ho gaya! '+(j.url||'');goldenHour()})};
+bImg.onclick=()=>{if(need())run(bImg,'Uploading…',async()=>{msg.textContent='Slides LinkedIn par upload ho rahi hain…';const j=await postCar({kind:'images',text:r.text,images:cvs.slice(0,20).map(cv=>cv.toDataURL('image/jpeg',.9)),alts:sl.map(s=>(String(s.t||'')+' '+String(s.b||'')).trim().slice(0,300))});msg.textContent='✅ Image carousel ('+Math.min(20,n)+' slides) LinkedIn par post ho gaya! '+(j.url||'');goldenHour()})};
+bZip.onclick=()=>run(bZip,'ZIP ban rahi hai…',async()=>{const Z=await loadJSZip(),z=new Z();for(let i=0;i<cvs.length;i++)z.file('slide-'+String(i+1).padStart(2,'0')+'.jpg',await cvBlob(cvs[i]));saveFile(await z.generateAsync({type:'blob'}),'linkedin-carousel-slides.zip');msg.textContent='✅ ZIP download ho gayi ('+n+' slides). Unzip karke neeche wale "Image slides" tareeqe se post karein.'});
+bOne.onclick=()=>run(bOne,'Downloading…',async()=>{for(let i=0;i<cvs.length;i++){saveFile(await cvBlob(cvs[i]),'slide-'+String(i+1).padStart(2,'0')+'.jpg');await new Promise(x=>setTimeout(x,450))}msg.textContent='✅ '+n+' slides download ho gayin. Browser "multiple downloads" ki ijazat maange to Allow karein.'});
+bPdf.onclick=()=>run(bPdf,'PDF ban rahi hai…',async()=>{saveFile((await buildPdf(cvs)).output('blob'),'linkedin-carousel.pdf');msg.textContent='✅ PDF download ho gayi.'});
+reg.onclick=()=>{r.car=mkSpec(r.art);cvs.forEach((cv,i)=>drawSlide(cv,r,sl[i],i,n))};
+const how=mk('div',{className:'car-how'},
+mk('div',null,mk('b',null,'🖼 Image slides (sab se aasaan, mobile par bhi)'),'LinkedIn ek post mein 20 tak tasveerein leta hai. Log inhein swipe karke dekhte hain.',mk('ol',null,mk('li',null,'"⬇ Slides (ZIP)" dabayein aur unzip karein'),mk('li',null,'LinkedIn → Start a post → 🖼 Photo/Media'),mk('li',null,'Saari slides ek saath select karein (slide-01 se tarteeb se)'),mk('li',null,'Caption paste karein → Post'))),
+mk('div',null,mk('b',null,'📄 PDF document (sirf computer / web par)'),'Mobile app mein document ka option aksar nahi hota.',mk('ol',null,mk('li',null,'"⬇ PDF" dabayein'),mk('li',null,'linkedin.com → Start a post → neeche ➕ / "More" → 📄 Add a document'),mk('li',null,'PDF chunein → document ka title likhein → Done'),mk('li',null,'Caption paste karein → Post'))),
+mk('div',null,mk('b',null,'🚀 Seedha studio se'),conn()?mk('span',{className:'badge-ok'},'Connected'):null,'Upar wale "Post as PDF carousel" ya "Post as image slides" buttons. Is ke liye studio apne server (Render) se khula ho aur LinkedIn connected ho. Caption khud lag jata hai.'));
+add('b',mk('div',null,mk('div',{style:'font-weight:700'},'📑 Carousel ('+n+' slides): carousel posts LinkedIn par sab se zyada engagement lete hain.'),strip,mk('div',{className:'acts'},bDoc,bImg,mk('button',{on:{click:async()=>{await copy(r.text);msg.textContent='✅ Caption copy ho gaya.'}}},'Copy caption')),mk('div',{className:'acts acts2'},bZip,bOne,bPdf,reg,mk('button',{on:{click:()=>openComposer(r.text,null)}},'Open in LinkedIn')),msg,how))};
+const _r7=renderPost;renderPost=function(...a){_r7(...a);const b=[...$('#chat').lastElementChild.querySelectorAll('button')].find(x=>x.textContent==='📑 Carousel PDF');if(b)b.textContent='📑 Carousel'};
+/*V7_END*/
+</script>
 </body>
 </html>

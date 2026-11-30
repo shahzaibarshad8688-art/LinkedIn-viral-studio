@@ -42,6 +42,29 @@ async function publish(req,res){const s=session(req,res,false);if(!mem(s))return
   const id=r.headers.get('x-restli-id');if(!id)throw new Fail('publish','no post id in response');
   json(res,200,{ok:true,id,url:'https://www.linkedin.com/feed/update/'+encodeURIComponent(id)+'/'})}
  catch(e){dlog('publish failed:',e.code,e.detail||e.message);json(res,e.code==='expired'?401:502,{ok:false,code:e.code||'publish'})}}
+/* Carousel publishing: PDF document post (Documents API) or multi-image post (up to 20 slides). */
+async function upImage(s,author,buf,mime){const init=await(await li(API+'/rest/images?action=initializeUpload',{method:'POST',headers:{...hdrs(s.token),'Content-Type':'application/json'},body:JSON.stringify({initializeUploadRequest:{owner:author}})},'upload')).json();
+ const v=init.value||{};if(!v.uploadUrl||!v.image)throw new Fail('upload','no image uploadUrl');await li(v.uploadUrl,{method:'PUT',headers:{Authorization:'Bearer '+s.token,'Content-Type':mime},body:buf},'upload');return v.image}
+async function upDoc(s,author,buf){const init=await(await li(API+'/rest/documents?action=initializeUpload',{method:'POST',headers:{...hdrs(s.token),'Content-Type':'application/json'},body:JSON.stringify({initializeUploadRequest:{owner:author}})},'upload')).json();
+ const v=init.value||{};if(!v.uploadUrl||!v.document)throw new Fail('upload','no document uploadUrl');await li(v.uploadUrl,{method:'PUT',headers:{Authorization:'Bearer '+s.token,'Content-Type':'application/octet-stream'},body:buf},'upload');
+ for(let i=0;i<20;i++){let st='';try{st=(await(await li(API+'/rest/documents/'+encodeURIComponent(v.document),{headers:hdrs(s.token)},'upload')).json()).status||''}catch(e){if(e.code==='expired')throw e}
+  if(st==='AVAILABLE')break;if(st==='PROCESSING_FAILED')throw new Fail('upload','document processing failed');await new Promise(r=>setTimeout(r,2000))}return v.document}
+async function makePost(s,author,text,content){const r=await li(API+'/rest/posts',{method:'POST',headers:{...hdrs(s.token),'Content-Type':'application/json'},body:JSON.stringify({author,commentary:esc(text),visibility:'PUBLIC',distribution:{feedDistribution:'MAIN_FEED',targetEntities:[],thirdPartyDistributionChannels:[]},content,lifecycleState:'PUBLISHED',isReshareDisabledByAuthor:false})},'publish');
+ const id=r.headers.get('x-restli-id');if(!id)throw new Fail('publish','no post id in response');return{ok:true,id,url:'https://www.linkedin.com/feed/update/'+encodeURIComponent(id)+'/'}}
+const img64=x=>{const m=/^data:(image\/(?:png|jpeg));base64,([A-Za-z0-9+/=]+)$/.exec(x||'');if(!m)return null;const b=Buffer.from(m[2],'base64'),png=b.slice(0,4).toString('hex')==='89504e47',jpg=b.slice(0,3).toString('hex')==='ffd8ff';return(png||jpg)&&b.length<=8e6?{b,mime:png?'image/png':'image/jpeg'}:null};
+async function publishCarousel(req,res){const s=session(req,res,false);if(!mem(s))return json(res,401,{ok:false,code:'expired'});
+ if(Date.now()-(s.lastPub||0)<8000)return json(res,429,{ok:false,code:'rate'});
+ let d;try{d=JSON.parse((await body(req,45e6)).toString())}catch{return json(res,400,{ok:false,code:'bad_request'})}
+ const text=String(d.text||'').trim();if(!text||text.length>2800)return json(res,400,{ok:false,code:'bad_request'});
+ let pdf=null,imgs=null;
+ if(d.kind==='pdf'){const m=/^data:application\/pdf;base64,([A-Za-z0-9+/=]+)$/.exec(d.pdf||'');pdf=m&&Buffer.from(m[1],'base64');if(!pdf||pdf.slice(0,4).toString()!=='%PDF'||pdf.length>30e6)return json(res,400,{ok:false,code:'bad_request'})}
+ else if(d.kind==='images'){imgs=Array.isArray(d.images)?d.images.map(img64):[];if(imgs.length<2||imgs.length>20||imgs.some(x=>!x))return json(res,400,{ok:false,code:'bad_request'})}
+ else return json(res,400,{ok:false,code:'bad_request'});
+ s.lastPub=Date.now();const author='urn:li:person:'+s.sub;
+ try{if(pdf){const doc=await upDoc(s,author,pdf);return json(res,200,await makePost(s,author,text,{media:{title:String(d.title||'Carousel').slice(0,100),id:doc}}))}
+  const alts=Array.isArray(d.alts)?d.alts:[],ids=[];for(const x of imgs)ids.push(await upImage(s,author,x.b,x.mime));
+  return json(res,200,await makePost(s,author,text,{multiImage:{images:ids.map((id,i)=>({id,altText:String(alts[i]||'').slice(0,300)}))}}))}
+ catch(e){dlog('carousel publish failed:',e.code,e.detail||e.message);json(res,e.code==='expired'?401:502,{ok:false,code:e.code||'publish'})}}
 const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,ORIGIN),p=u.pathname;
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');
  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: blob: data: http://localhost:11434 http://127.0.0.1:11434; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
@@ -53,6 +76,7 @@ const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,ORIG
  if(req.method==='POST'&&p.startsWith('/api/')){                       // CSRF/CORS: same-origin only, no CORS headers are ever sent
   if(req.headers.origin!==ORIGIN||req.headers['x-requested-with']!=='studio')return json(res,403,{ok:false,code:'forbidden'});
   if(p==='/api/linkedin/publish')return publish(req,res);
+  if(p==='/api/linkedin/publish-carousel')return publishCarousel(req,res);
   if(p==='/api/linkedin/disconnect'){const sid=cookie(req).sid,s=sessions.get(sid);if(s&&s.token&&CONFIGURED)fetch('https://www.linkedin.com/oauth/v2/revoke',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:ID,client_secret:SECRET,token:s.token})}).catch(()=>{});sessions.delete(sid);return json(res,200,{ok:true})}}
  res.writeHead(404);res.end('Not found')}catch(e){dlog('server error',e.message);if(!res.headersSent)res.writeHead(500);res.end()}});
 server.listen(PORT,()=>{console.log(`LinkedIn Viral Studio → ${ORIGIN.replace(/:\d+$/,'')}:${PORT} (LinkedIn ${CONFIGURED?'configured':'NOT configured — copy .env.example to .env'})`)});

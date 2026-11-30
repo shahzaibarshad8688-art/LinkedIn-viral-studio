@@ -37,4 +37,9 @@ AI LinkedIn post studio: viral posts, carousel PDFs, smart comments, client hunt
 - Run locally: copy `env.example` to `.env`, fill in the values, run `npm start`, then open http://localhost:3000. Use `http://localhost:3000/auth/linkedin/callback` as the redirect URL. Use one hostname consistently (`localhost`, not `127.0.0.1`).
 - Secrets live only in `.env` (git-ignored) or in your host's environment variables. The browser only holds an HttpOnly session cookie.
 - Scheduled auto-posting runs in the browser tab, not on the server.
-- Carousel PDFs are posted manually: LinkedIn → Start a post → ➕ → Add a document.
+## Carousel posts (3 ways)
+1. **Direct from the studio** (server.js + LinkedIn connected): "🚀 Post as PDF carousel" (document post) or "🖼 Post as image slides" (multi-image post, up to 20 slides).
+2. **Image slides, manual** (works everywhere, including the mobile app): "⬇ Slides (ZIP)" → unzip → LinkedIn → Start a post → Photo → select all slides in order → paste caption → Post.
+3. **PDF document, manual** (desktop web only): "⬇ PDF" → linkedin.com → Start a post → ➕ / More → Add a document → title → Post.
+
+After pulling new server code, redeploy on Render (Manual Deploy → Deploy latest commit) if auto-deploy is off.
