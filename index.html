@@ -1217,7 +1217,7 @@ function loadJsPDF(){if(window.jspdf)return Promise.resolve(window.jspdf);return
 function carSlides(r){let mid;if(r.slides&&r.slides.length>=4){mid=r.slides.slice(1,-1);if(mid.length<3)mid=r.slides.slice()}else{const ls=r.text.split('\n').map(x=>x.trim()).filter(Boolean).slice(1).filter(l=>!/^#/.test(l)&&!/^P\.S\./i.test(l)&&!/[?؟]\s*$/.test(l)&&!/\b(dm|dms|dm karein)\b/i.test(l));mid=[];let hd='';
 for(let i=0;i<ls.length;i++){const l=ls[i],nx=ls[i+1]||'';if(/[:：]$/.test(l)&&l.length<60){hd=l.replace(/[:：]$/,'');continue}
 if(/^(❌|Myth:|Before:|Pehle:)/.test(l)&&nx&&/^(✅|Fact:|After:|Baad:)/.test(nx)){mid.push({t:l,b:nx});i++;continue}
-const cl=l.replace(/^(\d+[.)]|→|•|✅|💡|Step \d+:)\s*/,'');if(cl.length>8)mid.push({t:hd&&!mid.some(x=>x.h===hd)?hd:'',h:hd,b:cl})}
+const cl=l.replace(/^(\d+[.)]|→|•|✅|💡|Step \d+:)\s*/,'');if(cl.length>8)mid.push({t:'',h:hd,b:cl})}
 mid=mid.filter(x=>(x.t+x.b).length>8)}
 const cover={k:'cover',t:r.d.headline||r.text.split('\n')[0],b:''},end={k:'cta',t:{en:'Found this useful?',ru:'Faida hua?',ur:'فائدہ ہوا؟'}[lang],b:{en:`♻️ Repost to help your network\n🔔 Follow ${cfg.name} for more on ${BR.niche||'this'}\n💬 My DMs are open`,ru:`♻️ Repost karein\n🔔 Mazeed ke liye ${cfg.name} ko follow karein\n💬 DM khula hai`,ur:`♻️ ری پوسٹ کریں\n🔔 مزید کے لیے ${cfg.name} کو فالو کریں`}[lang]};
 return[cover,...mid.slice(0,8).map(x=>Object.assign({k:'mid'},x)),end]}
@@ -1462,6 +1462,40 @@ mk('div',null,mk('b',null,'🚀 Seedha studio se'),conn()?mk('span',{className:'
 add('b',mk('div',null,mk('div',{style:'font-weight:700'},'📑 Carousel ('+n+' slides): carousel posts LinkedIn par sab se zyada engagement lete hain.'),strip,mk('div',{className:'acts'},bDoc,bImg,mk('button',{on:{click:async()=>{await copy(r.text);msg.textContent='✅ Caption copy ho gaya.'}}},'Copy caption')),mk('div',{className:'acts acts2'},bZip,bOne,bPdf,reg,mk('button',{on:{click:()=>openComposer(r.text,null)}},'Open in LinkedIn')),msg,how))};
 const _r7=renderPost;renderPost=function(...a){_r7(...a);const b=[...$('#chat').lastElementChild.querySelectorAll('button')].find(x=>x.textContent==='📑 Carousel PDF');if(b)b.textContent='📑 Carousel'};
 /*V7_END*/
+</script>
+<style>
+.car-warn{margin-top:10px;font-size:12.5px;border-radius:10px;padding:9px 12px;background:rgba(180,83,9,.1);color:#b45309;border:1px solid rgba(180,83,9,.25)}
+.car-step{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
+.car-step i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+</style>
+<script>
+/*V8_START — carousel slides without ZIP: save all JPG slides to a folder (desktop), share straight to the LinkedIn app (phone), direct posting via server*/
+const canFolder=()=>typeof window.showDirectoryPicker==='function'&&window.isSecureContext;
+const isPhone=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<900);
+makeCarousel=async function(r){const sl=carSlides(r),n=sl.length,strip=mk('div',{style:'display:flex;gap:8px;overflow-x:auto;padding:6px 0'}),cvs=sl.map((s,i)=>{const cv=document.createElement('canvas');drawSlide(cv,r,s,i,n);cv.style.cssText='height:230px;width:auto;border-radius:8px;flex:none;border:1px solid var(--bd)';strip.appendChild(cv);return cv});
+const name=i=>'slide-'+String(i+1).padStart(2,'0')+'.jpg';let FILES=null;const files=async()=>FILES||(FILES=await Promise.all(cvs.slice(0,20).map(async(cv,i)=>new File([await cvBlob(cv)],name(i),{type:'image/jpeg'}))));files();
+const msg=mk('div',{className:'tip',style:'margin-top:8px;font-size:13px'}),say=t=>{msg.textContent=t},conn=()=>!!(SRV&&SRV.connected),title=String(r.d.headline||'Carousel').slice(0,100);
+const run=async(b,label,fn)=>{if(b.disabled)return;const o=b.textContent;b.disabled=true;b.textContent=label;try{await fn()}catch(e){if(e&&e.name==='AbortError')say('Cancel kar diya.');else say('⚠️ '+(e.message||e))}b.disabled=false;b.textContent=o};
+const need=()=>{if(r.text.length>2800){say('⚠️ Caption 2,800 characters se lamba hai. Post ka text thora chhota karein.');return false}if(!conn()){add('b',noWorker());say('Seedha post ke liye LinkedIn connect karein, ya upar wala tareeqa use karein.');return false}return true};
+const B=(t,p,fn)=>{const b=mk('button',p?{className:'p'}:null,t);b.onclick=()=>fn(b);return b};
+/* desktop: save every slide as its own JPG into one folder */
+const bFolder=B('📁 Save slides to a folder',1,b=>run(b,'Saving…',async()=>{const dir=await window.showDirectoryPicker({mode:'readwrite',id:'li-carousel',startIn:'pictures'});const fs=await files();for(const f of fs){const h=await dir.getFileHandle(f.name,{create:true}),w=await h.createWritable();await w.write(f);await w.close()}await copy(r.text);say('✅ '+fs.length+' JPG slides "'+dir.name+'" folder mein save ho gayin, aur caption copy ho gaya. Ab LinkedIn → Start a post → 🖼 Photo → is folder mein Ctrl+A → Open → Next → caption paste (Ctrl+V) → Post.')}));
+/* phone: share straight into the LinkedIn app */
+const bShare=B('📤 Share to LinkedIn app',1,b=>run(b,'Opening…',async()=>{const fs=await files();if(!(navigator.canShare&&navigator.canShare({files:fs})))throw new Error('Is browser mein share nahi hota. "Download slides (JPG)" use karein.');await copy(r.text);say('Caption copy ho gaya. Share list mein LinkedIn chunein, phir caption paste karein.');await navigator.share({files:fs,title,text:r.text})}));
+/* everywhere: separate JPG downloads (no ZIP) */
+const bJpg=B('⬇ Download slides (JPG)',!canFolder()&&!isPhone(),b=>run(b,'Downloading…',async()=>{const fs=await files();for(const f of fs){saveFile(f,f.name);await new Promise(x=>setTimeout(x,450))}await copy(r.text);say('✅ '+fs.length+' alag JPG slides Downloads folder mein aa gayin (ZIP nahi), aur caption copy ho gaya. Browser "multiple files" ki ijazat maange to Allow dabayein. Ab LinkedIn → Photo → slide-01 se slide-'+String(fs.length).padStart(2,'0')+' tak sab select → Post.')}));
+const bDoc=B('🚀 Post as PDF carousel',conn(),b=>{if(need())run(b,'Uploading…',async()=>{say('PDF ban rahi hai…');const b64=(await buildPdf(cvs)).output('datauristring').split('base64,')[1];say('LinkedIn par upload ho rahi hai (30–60 second)…');const j=await postCar({kind:'pdf',text:r.text,title,pdf:'data:application/pdf;base64,'+b64});say('✅ PDF carousel LinkedIn par post ho gaya! '+(j.url||''));goldenHour()})});
+const bImg=B('🖼 Post as image slides',conn(),b=>{if(need())run(b,'Uploading…',async()=>{say('Slides LinkedIn par upload ho rahi hain…');const j=await postCar({kind:'images',text:r.text,images:cvs.slice(0,20).map(cv=>cv.toDataURL('image/jpeg',.9)),alts:sl.map(s=>(String(s.t||'')+' '+String(s.b||'')).trim().slice(0,300))});say('✅ Image carousel ('+Math.min(20,n)+' slides) LinkedIn par post ho gaya! '+(j.url||''));goldenHour()})});
+const bPdf=B('⬇ PDF',0,b=>run(b,'PDF ban rahi hai…',async()=>{saveFile((await buildPdf(cvs)).output('blob'),'linkedin-carousel.pdf');say('✅ PDF download ho gayi. Ye sirf computer par linkedin.com → Start a post → ➕ / More → "Add a document" se lagti hai.')}));
+const bZip=B('⬇ ZIP (backup)',0,b=>run(b,'ZIP ban rahi hai…',async()=>{const Z=await loadJSZip(),z=new Z();(await files()).forEach(f=>z.file(f.name,f));saveFile(await z.generateAsync({type:'blob'}),'linkedin-carousel-slides.zip');say('⚠️ ZIP LinkedIn par seedhi upload NAHI hoti. Pehle ZIP par right-click → "Extract All" karein, phir andar wali JPG slides LinkedIn → Photo se upload karein.')}));
+const reg=B('🎨 New style',0,()=>{r.car=mkSpec(r.art);cvs.forEach((cv,i)=>drawSlide(cv,r,sl[i],i,n));FILES=null;files()});
+const main=[];if(conn())main.push(bDoc,bImg);if(isPhone())main.push(bShare);if(canFolder()&&!isPhone())main.push(bFolder);main.push(bJpg);
+const extra=[bPdf,bZip,reg,B('Copy caption',0,async()=>{await copy(r.text);say('✅ Caption copy ho gaya.')}),B('Open in LinkedIn',0,()=>openComposer(r.text,null))];if(!isPhone()&&navigator.canShare)extra.unshift(bShare);
+const steps=isPhone()?[['📤 Share to LinkedIn app','dabayein'],['Share list mein','LinkedIn chunein (saari slides saath jayengi)'],['Caption','paste karein (copy ho chuka hai) → Post']]:canFolder()?[['📁 Save slides to a folder','dabayein aur koi folder chunein (jaise Pictures)'],['LinkedIn → Start a post → 🖼 Photo','us folder mein Ctrl+A se saari slides chunein → Open'],['Caption','Ctrl+V se paste karein (copy ho chuka hai) → Post']]:[['⬇ Download slides (JPG)','dabayein (alag alag JPG, ZIP nahi)'],['LinkedIn → Start a post → 🖼 Photo','Downloads se slide-01… sab chunein'],['Caption','paste karein → Post']];
+add('b',mk('div',null,mk('div',{style:'font-weight:700'},'📑 Carousel ('+n+' slides) tayyar'),strip,mk('div',{className:'acts'},...main),mk('div',{className:'acts acts2'},...extra),msg,
+mk('div',{className:'sec',style:'margin-top:10px'},mk('h4',null,conn()?'🚀 Sab se aasaan: upar "Post as image slides" (seedha LinkedIn par)':'Carousel kaise post karein (3 qadam)'),...steps.map(([a,b],i)=>mk('div',{className:'car-step'},mk('i',null,String(i+1)),mk('div',null,mk('b',null,a),' ',b))),mk('div',{className:'tip',style:'margin-top:6px'},'LinkedIn ek post mein 20 tak tasveerein leta hai; log inhein carousel ki tarah swipe karte hain.')),
+mk('div',{className:'car-warn'},'⚠️ ZIP file LinkedIn par upload nahi hoti. Hamesha alag JPG slides (ya PDF) upload karein.')))};
+/*V8_END*/
 </script>
 </body>
 </html>

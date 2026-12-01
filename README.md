@@ -39,7 +39,7 @@ AI LinkedIn post studio: viral posts, carousel PDFs, smart comments, client hunt
 - Scheduled auto-posting runs in the browser tab, not on the server.
 ## Carousel posts (3 ways)
 1. **Direct from the studio** (server.js + LinkedIn connected): "🚀 Post as PDF carousel" (document post) or "🖼 Post as image slides" (multi-image post, up to 20 slides).
-2. **Image slides, manual** (works everywhere, including the mobile app): "⬇ Slides (ZIP)" → unzip → LinkedIn → Start a post → Photo → select all slides in order → paste caption → Post.
+2. **Image slides, manual** (works everywhere): on a computer click "📁 Save slides to a folder" (or "⬇ Download slides (JPG)"), then LinkedIn → Start a post → Photo → select all slides (Ctrl+A) → paste caption → Post. On a phone tap "📤 Share to LinkedIn app". LinkedIn does not accept ZIP files; the ZIP button is only a backup and must be extracted first.
 3. **PDF document, manual** (desktop web only): "⬇ PDF" → linkedin.com → Start a post → ➕ / More → Add a document → title → Post.
 
 After pulling new server code, redeploy on Render (Manual Deploy → Deploy latest commit) if auto-deploy is off.
